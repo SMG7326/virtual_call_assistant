@@ -86,6 +86,7 @@ def _apply_your_conditions(
     raw_text: str,
     translated_text: str,
     llm_data: dict[str, Any],
+    recent_context: list[str] | None = None,
 ) -> dict[str, Any]:
     """
     YOUR RULE ENGINE:
@@ -242,26 +243,4 @@ Target line to translate and analyze:
         recent_context=context_list,
     )
 
-    prompt = f"""
-Translate this Indian phone call line (Hindi/Hinglish/English) into clear English and extract fields.
-Return ONLY valid JSON with these exact keys:
-"translated_text", "org_name", "risk_score", "risk_level", "agreement".
-
-Line: "{text}"
-""".strip()
-
-    llm_data: dict[str, Any] = {}
-    try:
-        response = ollama.chat(
-            model=MODEL_NAME,
-            messages=[{"role": "user", "content": prompt}],
-            format="json",
-        )
-        parsed = json.loads(response["message"]["content"])
-        if isinstance(parsed, dict):
-            llm_data = parsed
-    except Exception:
-        llm_data = {}
-
-    translated_text = str(llm_data.get("translated_text") or text).strip()
-    return _apply_your_conditions(text, translated_text, llm_data)
+ 
