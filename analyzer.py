@@ -81,6 +81,28 @@ def _detect_indian_org(text: str, fallback_org: str) -> str:
     cleaned_fallback = (fallback_org or "").strip()
     return cleaned_fallback if cleaned_fallback else "General / Unverified"
 
+PHONETIC_FIXES: list[tuple[str, str]] = [
+    (r"\bo\s*t\s*p\b", "otp"),
+    (r"\boh\s+tea\s+pee\b", "otp"),
+    (r"\bc\s*v\s*v\b", "cvv"),
+    (r"\bu\s*p\s*i\b", "upi"),
+    (r"\byou\s+pee\s+eye\b", "upi"),
+    (r"\bk\s*y\s*c\b", "kyc"),
+    (r"\bkay\s+why\s+see\b", "kyc"),
+    (r"\bs\s*b\s*i\b", "sbi"),
+    (r"\bess\s+bee\s+eye\b", "sbi"),
+    (r"\br\s*b\s*i\b", "rbi"),
+    (r"\bt\s*r\s*a\s*i\b", "trai"),
+    (r"\bany\s+desk\b", "anydesk"),
+    (r"\bannie\s+desk\b", "anydesk"),
+]
+
+
+def normalize_accent_text(text: str) -> str:
+    cleaned = (text or "").strip()
+    for pattern, replacement in PHONETIC_FIXES:
+        cleaned = re.sub(pattern, replacement, cleaned, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 def _apply_your_conditions(
     raw_text: str,
@@ -195,7 +217,7 @@ def _apply_your_conditions(
 
 
 def analyze_line(raw_text: str, recent_context: list[str] | None = None) -> dict[str, Any]:
-    text = (raw_text or "").strip()
+    text = normalize_accent_text(raw_text)
     if not text:
         return {
             "translated_text": "",
@@ -206,21 +228,22 @@ def analyze_line(raw_text: str, recent_context: list[str] | None = None) -> dict
             "agreement": "",
         }
 
-    context_list = [c.strip() for c in (recent_context or []) if c and c.strip()][-3:]
+    context_list = [normalize_accent_text(c) for c in (recent_context or []) if c and c.strip()][-3:]
     context_block = "\n".join(f"- {c}" for c in context_list) if context_list else "- (none)"
 
     prompt = f"""
-You are a call safety and translation assistant for Indian calls (Hindi, Hinglish, English).
-Translate the target line accurately into natural English, taking recent prior lines into account only for context/pronouns.
+Translate this Indian phone call line (Hindi/Hinglish/English) into clear English.
+Keep exact terms like OTP, CVV, UPI, KYC, SBI, HDFC, ICICI, RBI, TRAI, AnyDesk, and rupee amounts/numbers intact.
 Return ONLY valid JSON with these exact keys:
 "translated_text", "org_name", "risk_score", "risk_level", "agreement".
 
 Recent prior lines (context only):
 {context_block}
 
-Target line to translate and analyze:
+Target line:
 "{text}"
 """.strip()
+    
 
     llm_data: dict[str, Any] = {}
     try:
