@@ -10,6 +10,14 @@ OVERLAP_SECONDS = 1.0
 SILENCE_THRESHOLD = 0.003
 WHISPER_MODEL_SIZE = "small"  # "base" is faster; "small" handles Hindi/Hinglish much better
 
+# 1. Put INITIAL_PROMPT right after your constants (before _model)
+INITIAL_PROMPT = (
+    "Indian phone call in English, Hindi, and Hinglish. "
+    "Common terms: SBI, HDFC, ICICI, RBI, TRAI, UPI, OTP, CVV, KYC, "
+    "parcel, customs, arrest warrant, account block, SIM block, "
+    "bol raha hoon, bhej dunga, main pay karunga, theek hai."
+)
+
 _model: WhisperModel | None = None
 
 
@@ -59,11 +67,13 @@ def stream_live_transcript(
                 if rms < silence_threshold:
                     continue
 
+                # 2. Pass initial_prompt=INITIAL_PROMPT inside model.transcribe(...)
                 segments, _ = model.transcribe(
                     chunk,
                     language=language,
-                    beam_size=5,
+                    beam_size=2,
                     vad_filter=True,
+                    initial_prompt=INITIAL_PROMPT,
                 )
                 text = " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
 
