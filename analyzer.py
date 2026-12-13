@@ -97,6 +97,8 @@ def _apply_your_conditions(
     - agreement (str)
     """
     combined = f"{raw_text} {translated_text}".lower()
+    history_str = " ".join(recent_context or [])
+    window_combined = f"{history_str} {raw_text} {translated_text}".lower()
 
     # 1. Initialize starting values FIRST (before any .append() calls)
     signals: list[str] = []
@@ -176,9 +178,22 @@ def _apply_your_conditions(
         "risk_level": risk_level,
         "agreement": agreement,
     }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
 
 
-def analyze_line(raw_text: str) -> dict[str, Any]:
+def analyze_line(raw_text: str, recent_context: list[str] | None = None) -> dict[str, Any]:
     text = (raw_text or "").strip()
     if not text:
         return {
@@ -189,6 +204,43 @@ def analyze_line(raw_text: str) -> dict[str, Any]:
             "risk_level": "SAFE",
             "agreement": "",
         }
+
+    context_list = [c.strip() for c in (recent_context or []) if c and c.strip()][-3:]
+    context_block = "\n".join(f"- {c}" for c in context_list) if context_list else "- (none)"
+
+    prompt = f"""
+You are a call safety and translation assistant for Indian calls (Hindi, Hinglish, English).
+Translate the target line accurately into natural English, taking recent prior lines into account only for context/pronouns.
+Return ONLY valid JSON with these exact keys:
+"translated_text", "org_name", "risk_score", "risk_level", "agreement".
+
+Recent prior lines (context only):
+{context_block}
+
+Target line to translate and analyze:
+"{text}"
+""".strip()
+
+    llm_data: dict[str, Any] = {}
+    try:
+        response = ollama.chat(
+            model=MODEL_NAME,
+            messages=[{"role": "user", "content": prompt}],
+            format="json",
+        )
+        parsed = json.loads(response["message"]["content"])
+        if isinstance(parsed, dict):
+            llm_data = parsed
+    except Exception:
+        llm_data = {}
+
+    translated_text = str(llm_data.get("translated_text") or text).strip()
+    return _apply_your_conditions(
+        raw_text=text,
+        translated_text=translated_text,
+        llm_data=llm_data,
+        recent_context=context_list,
+    )
 
     prompt = f"""
 Translate this Indian phone call line (Hindi/Hinglish/English) into clear English and extract fields.
