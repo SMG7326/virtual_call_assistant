@@ -178,8 +178,12 @@ def _apply_your_conditions(
     high_risk_terms = [
         "otp", "cvv", "upi pin", "password",
         "anydesk", "teamviewer", "rustdesk",
-        "arrest", "warrant", "digital arrest", "account block", "sim block",
+        "arrest", "warrant", "digital arrest",
+        "account block", "account will be blocked", "account is blocked",
+        "account suspended", "account freeze",
+        "sim block", "sim will be blocked", "sim suspended",
     ]
+    
     if any(term in combined for term in high_risk_terms):
         signals.append("high_risk_trigger")
         risk_score = max(risk_score, 90)
@@ -192,8 +196,15 @@ def _apply_your_conditions(
     risk_score = max(0, min(100, risk_score))
     if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
         risk_level = "SAFE"
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
 
-    return {
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
         "translated_text": translated_text,
         "org_name": org_name or "General / Unverified",
         "signals": signals,
@@ -215,6 +226,290 @@ def _apply_your_conditions(
         if "cross_line_commercial_agreement" not in signals:
             signals.append("cross_line_commercial_agreement")
 
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
+
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
+        "translated_text": translated_text,
+        "org_name": org_name or "General / Unverified",
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
+
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
+        "translated_text": translated_text,
+        "org_name": org_name or "General / Unverified",
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
+
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
+        "translated_text": translated_text,
+        "org_name": org_name or "General / Unverified",
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
+
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
+        "translated_text": translated_text,
+        "org_name": org_name or "General / Unverified",
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
+
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
+        "translated_text": translated_text,
+        "org_name": org_name or "General / Unverified",
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+# 6. Imposter authority check (runs after both org_name and final risk_level are set)
+    if org_name != "General / Unverified" and risk_level == "HIGH_RISK":
+        signals.append("imposter_authority_risk")
+
+    risk_score = max(0, min(100, risk_score))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+        return {
+        "translated_text": translated_text,
+        "org_name": org_name or "General / Unverified",
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+    
+    # 7. CROSS-SENTENCE CONDITIONS (checks across recent lines + current line)
+    if org_name != "General / Unverified" and any(t in window_combined for t in high_risk_terms):
+        if "imposter_authority_risk" not in signals:
+            signals.append("imposter_authority_risk")
+        risk_score = max(risk_score, 90)
+        risk_level = "HIGH_RISK"
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
+
+    if any(t in window_combined for t in commercial_terms) and any(
+        a in window_combined for a in agreement_terms
+    ):
+        if "cross_line_commercial_agreement" not in signals:
+            signals.append("cross_line_commercial_agreement")
+
+    # Final safety clamp & risk_level validation
+    risk_score = max(0, min(100, int(risk_score)))
+    if risk_level not in {"SAFE", "CAUTION", "HIGH_RISK"}:
+        risk_level = "SAFE"
+
+    return {
+        "org_name": org_name,
+        "signals": signals,
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "agreement": agreement,
+    }
 
 def analyze_line(raw_text: str, recent_context: list[str] | None = None) -> dict[str, Any]:
     text = normalize_accent_text(raw_text)
@@ -232,8 +527,14 @@ def analyze_line(raw_text: str, recent_context: list[str] | None = None) -> dict
     context_block = "\n".join(f"- {c}" for c in context_list) if context_list else "- (none)"
 
     prompt = f"""
-Translate this Indian phone call line (Hindi/Hinglish/English) into clear English.
-Keep exact terms like OTP, CVV, UPI, KYC, SBI, HDFC, ICICI, RBI, TRAI, AnyDesk, and rupee amounts/numbers intact.
+You are an Indian phone call fraud & safety detector.
+Translate the target line into clear English (keep OTP, CVV, UPI, KYC, SBI, HDFC, ICICI, RBI, TRAI, AnyDesk, and amounts intact).
+Apply Indian banking & call-safety common sense:
+- Real banks, telecoms, or police NEVER threaten sudden account/SIM blocking, arrest, or demand OTP, PIN, CVV, or screen-sharing apps.
+- Threats of account/SIM suspension, legal action, urgency, or credential requests are HIGH_RISK (risk_score 85-100).
+- Sales pitches with fees, loans, or urgent payment pressure are CAUTION (risk_score 45-75).
+- Normal conversation is SAFE (risk_score 0-20).
+
 Return ONLY valid JSON with these exact keys:
 "translated_text", "org_name", "risk_score", "risk_level", "agreement".
 
