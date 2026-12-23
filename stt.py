@@ -7,7 +7,7 @@ from faster_whisper import WhisperModel
 SAMPLE_RATE = 16000
 CHUNK_SECONDS = 4.5
 OVERLAP_SECONDS = 1.0
-SILENCE_THRESHOLD = 0.003
+SILENCE_THRESHOLD = 0.001
 WHISPER_MODEL_SIZE = "small"  # "base" is faster; "small" handles Hindi/Hinglish much better
 
 # 1. Put INITIAL_PROMPT right after your constants (before _model)
