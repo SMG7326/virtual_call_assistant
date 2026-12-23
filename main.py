@@ -8,7 +8,7 @@ def run_live_call() -> None:
     print("Call started (RAM DB active). Listening live... Press Ctrl+C to end call.\n")
 
     try:
-        for raw_text in stream_live_transcript():
+        for raw_text in stream_live_transcript(device="pulse"):
             result = analyze_line(raw_text)
 
             save_line(
